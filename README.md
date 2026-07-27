@@ -4,6 +4,8 @@ This repository is a small, public-ready evidence bundle for a software
 engineering case study. It replays a fixed, integrity-checked fixture and
 produces auditable artifacts without API keys or network access.
 
+**Browser evidence demo:** https://alexaliao001.github.io/stock-agent-evidence/
+
 > **Evidence boundary:** this is a synthetic, offline replay. It is not a live
 > market-data run, not a canonical Stock-Agent run, not investment advice, and
 > not evidence of production deployment, customer acceptance, user adoption,
@@ -81,4 +83,3 @@ python -m stock_agent_evidence replay \
 
 No private source code, credentials, provider responses, brokerage data, or
 personal information is included.
-
