@@ -17,6 +17,76 @@
       "status": "supported"
     },
     {
+      "boundaries": {
+        "goal_complete_pass": false,
+        "live_e2e_pass": false,
+        "offline_fixture_only": true,
+        "private_source_receipt_only": true,
+        "real_codex_spawn": false
+      },
+      "claim_id": "E1-PRIVATE-CORE-FROZEN-RECEIPT",
+      "claim_type": "private_source_receipt_only",
+      "commands": [
+        "python3 tests/run_stdlib_test_suite.py --all",
+        "python3 scripts/stress_stock_agent_concurrency.py --rounds 3 --roots 3 --max-wall-seconds 180",
+        "python3 scripts/contract_lint.py --json"
+      ],
+      "evidence": [
+        {
+          "path": "stock_agent_evidence/receipts/private-core-e1-1233f6f.json",
+          "payload_sha256": "b5b482de30076d11c9b3bf69de61b70c7054899f9255efb0ee107fd3edb9ae3f",
+          "type": "integrity_checked_private_source_receipt"
+        }
+      ],
+      "evidence_track": "private-core-receipt",
+      "level": "E1",
+      "limitations": [
+        "The private source and underlying test harness are not included in this public repository.",
+        "The public can verify this receipt's integrity but cannot reproduce the private-core checks here.",
+        "The checks are offline-fixture-only and did not use a real Codex spawn.",
+        "This receipt does not establish a live end-to-end pass or completed delivery goal.",
+        "This receipt is not evidence of production deployment, customer acceptance, user adoption, or business outcomes."
+      ],
+      "publicly_reproducible": false,
+      "source_commit": "1233f6fea0f26b9ec0f21e8301b537921e051beb",
+      "statement": "An integrity-checked maintainer receipt bound to the frozen private commit records bounded offline fixture checks.",
+      "status": "supported_receipt_only",
+      "verification_environment": {
+        "platform": "Darwin arm64",
+        "python": "3.14.5"
+      },
+      "verification_receipts": {
+        "contract_lint": {
+          "regression_cases": 50,
+          "status": "pass",
+          "wave_keys": 16
+        },
+        "multi_root_stress": {
+          "roots_per_round": 3,
+          "rounds": 3,
+          "schedule_sha256": "39d5ef60310b5213db4b4fce582dd32f2e375e8b5896c00778319989a00acdc7",
+          "seed": 20260720,
+          "status": "pass",
+          "total_root_runs": 9
+        },
+        "slot_lifecycle_race": {
+          "all_terminal": true,
+          "locks_clean": true,
+          "nominal_slots": 6,
+          "pending": 0,
+          "status": "pass",
+          "succeeded": 6,
+          "workers": 3
+        },
+        "stdlib_isolation": {
+          "passed": 64,
+          "status": "pass",
+          "total": 64
+        }
+      },
+      "verified_on": "2026-07-28"
+    },
+    {
       "claim_id": "E2-LIVE-PROVIDER-CANARY",
       "evidence": [],
       "level": "E2",
@@ -43,6 +113,33 @@
   ],
   "current_max_supported_level": "E1",
   "evidence_boundary": "Synthetic offline fixture only; not a live or canonical Stock-Agent run, not investment advice, and not evidence of deployment or user adoption.",
+  "evidence_tracks": [
+    {
+      "evidence_mode": "public synthetic offline replay",
+      "must_not_be_interpreted_as": "private canonical Stock-Agent run",
+      "publicly_reproducible": true,
+      "scope": "Eight-item synthetic fixture and generated artifacts.",
+      "source_visibility": "public",
+      "track_id": "public-offline-replay"
+    },
+    {
+      "boundaries": {
+        "goal_complete_pass": false,
+        "live_e2e_pass": false,
+        "offline_fixture_only": true,
+        "private_source_receipt_only": true,
+        "real_codex_spawn": false
+      },
+      "evidence_mode": "private-source receipt-only",
+      "must_not_be_interpreted_as": "publicly reproducible replay or live run",
+      "publicly_reproducible": false,
+      "receipt_payload_sha256": "b5b482de30076d11c9b3bf69de61b70c7054899f9255efb0ee107fd3edb9ae3f",
+      "scope": "Integrity-checked maintainer receipt for offline private-core checks.",
+      "source_commit": "1233f6fea0f26b9ec0f21e8301b537921e051beb",
+      "source_visibility": "private",
+      "track_id": "private-core-receipt"
+    }
+  ],
   "live_e2e_pass": false,
   "prohibited_inferences": [
     "production deployment",

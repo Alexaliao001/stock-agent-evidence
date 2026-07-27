@@ -21,5 +21,4 @@ stock-agent-evidence = "stock_agent_evidence.__main__:main"
 packages = ["stock_agent_evidence"]
 
 [tool.setuptools.package-data]
-stock_agent_evidence = ["fixtures/*.json"]
-
+stock_agent_evidence = ["fixtures/*.json", "receipts/*.json"]

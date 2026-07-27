@@ -20,6 +20,60 @@ DISCLAIMER = (
     "not investment advice, and not evidence of deployment or user adoption."
 )
 REGISTERED_FIXTURES = {"research-pack-v1"}
+PRIVATE_CORE_RECEIPT = "private-core-e1-1233f6f"
+PRIVATE_CORE_COMMIT = "1233f6fea0f26b9ec0f21e8301b537921e051beb"
+PRIVATE_CORE_VERIFIED_ON = "2026-07-28"
+PRIVATE_CORE_VERIFICATION_ENVIRONMENT = {
+    "python": "3.14.5",
+    "platform": "Darwin arm64",
+}
+PRIVATE_CORE_COMMANDS = [
+    "python3 tests/run_stdlib_test_suite.py --all",
+    (
+        "python3 scripts/stress_stock_agent_concurrency.py "
+        "--rounds 3 --roots 3 --max-wall-seconds 180"
+    ),
+    "python3 scripts/contract_lint.py --json",
+]
+PRIVATE_CORE_BOUNDARIES = {
+    "private_source_receipt_only": True,
+    "offline_fixture_only": True,
+    "real_codex_spawn": False,
+    "live_e2e_pass": False,
+    "goal_complete_pass": False,
+}
+PRIVATE_CORE_VERIFICATION_RECEIPTS = {
+    "stdlib_isolation": {
+        "passed": 64,
+        "total": 64,
+        "status": "pass",
+    },
+    "multi_root_stress": {
+        "rounds": 3,
+        "roots_per_round": 3,
+        "total_root_runs": 9,
+        "seed": 20260720,
+        "schedule_sha256": (
+            "39d5ef60310b5213db4b4fce582dd32f"
+            "2e375e8b5896c00778319989a00acdc7"
+        ),
+        "status": "pass",
+    },
+    "slot_lifecycle_race": {
+        "workers": 3,
+        "nominal_slots": 6,
+        "succeeded": 6,
+        "pending": 0,
+        "all_terminal": True,
+        "locks_clean": True,
+        "status": "pass",
+    },
+    "contract_lint": {
+        "regression_cases": 50,
+        "wave_keys": 16,
+        "status": "pass",
+    },
+}
 
 
 class EvidenceError(RuntimeError):
@@ -28,6 +82,10 @@ class EvidenceError(RuntimeError):
 
 class FixtureIntegrityError(EvidenceError):
     """Raised when a fixture does not match its declared digest."""
+
+
+class ReceiptIntegrityError(EvidenceError):
+    """Raised when a private-source receipt fails integrity or boundary checks."""
 
 
 def _canonical_json(value: Any) -> str:
@@ -83,6 +141,84 @@ def load_fixture(fixture_spec: str) -> tuple[dict[str, Any], str, str]:
     if not isinstance(items, list) or len(items) != 8:
         raise EvidenceError("research-pack-v1 must contain exactly 8 synthetic items")
     return fixture, actual, source_label
+
+
+def _read_private_core_receipt_text(
+    receipt_spec: str | None,
+) -> tuple[str, str]:
+    if receipt_spec is not None:
+        candidate = Path(receipt_spec)
+        if candidate.is_file():
+            return candidate.read_text(encoding="utf-8"), str(candidate.resolve())
+        if receipt_spec != PRIVATE_CORE_RECEIPT:
+            raise EvidenceError(
+                f"unknown private-core receipt {receipt_spec!r}; expected "
+                f"{PRIVATE_CORE_RECEIPT!r} or a JSON file path"
+            )
+    receipt_resource = resources.files("stock_agent_evidence").joinpath(
+        "receipts", f"{PRIVATE_CORE_RECEIPT}.json"
+    )
+    return receipt_resource.read_text(encoding="utf-8"), PRIVATE_CORE_RECEIPT
+
+
+def load_private_core_receipt(
+    receipt_spec: str | None = None,
+) -> tuple[dict[str, Any], str, str]:
+    """Load and validate the bounded receipt for the frozen private commit."""
+
+    raw_text, source_label = _read_private_core_receipt_text(receipt_spec)
+    try:
+        receipt = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise EvidenceError(f"private-core receipt is not valid JSON: {exc}") from exc
+
+    integrity = receipt.get("integrity", {})
+    if integrity.get("algorithm") != "sha256":
+        raise ReceiptIntegrityError("private-core receipt must declare sha256 integrity")
+    expected = integrity.get("payload_sha256")
+    actual = _sha256_text(_canonical_json(_fixture_payload(receipt)))
+    if expected != actual:
+        raise ReceiptIntegrityError(
+            "private-core receipt integrity mismatch: "
+            f"expected {expected}, calculated {actual}"
+        )
+
+    if receipt.get("source_commit") != PRIVATE_CORE_COMMIT:
+        raise ReceiptIntegrityError(
+            f"private-core receipt must bind commit {PRIVATE_CORE_COMMIT}"
+        )
+    if receipt.get("verified_on") != PRIVATE_CORE_VERIFIED_ON:
+        raise ReceiptIntegrityError(
+            f"private-core receipt must bind verification date "
+            f"{PRIVATE_CORE_VERIFIED_ON}"
+        )
+    if (
+        receipt.get("verification_environment")
+        != PRIVATE_CORE_VERIFICATION_ENVIRONMENT
+    ):
+        raise ReceiptIntegrityError(
+            "private-core receipt verification environment changed"
+        )
+    if receipt.get("commands") != PRIVATE_CORE_COMMANDS:
+        raise ReceiptIntegrityError(
+            "private-core receipt verification commands changed"
+        )
+    if receipt.get("evidence_mode") != "private-source receipt-only":
+        raise ReceiptIntegrityError(
+            "private-core evidence mode must remain private-source receipt-only"
+        )
+    if receipt.get("boundaries") != PRIVATE_CORE_BOUNDARIES:
+        raise ReceiptIntegrityError(
+            "private-core receipt boundary flags do not match the frozen scope"
+        )
+    if (
+        receipt.get("verification_receipts")
+        != PRIVATE_CORE_VERIFICATION_RECEIPTS
+    ):
+        raise ReceiptIntegrityError(
+            "private-core verification receipts do not match the frozen scope"
+        )
+    return receipt, actual, source_label
 
 
 def _parse_timestamp(value: str) -> datetime:
@@ -224,6 +360,10 @@ def render_report(result: dict[str, Any]) -> str:
         "A `PASS_RESEARCH_ONLY` record is suitable only for human review of this",
         "synthetic pack. It is never an executable trade decision.",
         "",
+        "This report covers only the publicly reproducible offline fixture.",
+        "The separate private-core E1 entry in `claims.json` is receipt-only and",
+        "is not part of this replay.",
+        "",
         "## Summary",
         "",
         f"- Synthetic items: {result['summary']['synthetic_items']}",
@@ -307,6 +447,7 @@ def run_benchmark(
     digests = {result["result_sha256"] for result in results}
     return {
         "schema_version": "1.0",
+        "evidence_track": "public-offline-replay",
         "benchmark_kind": "local_offline_replay_microbenchmark",
         "mode": MODE,
         "fixture_payload_sha256": fixture_digest,
@@ -334,8 +475,17 @@ def run_benchmark(
 
 
 def build_claims(
-    result: dict[str, Any], benchmark: dict[str, Any]
+    result: dict[str, Any],
+    benchmark: dict[str, Any],
+    private_core_receipt: dict[str, Any] | None = None,
+    private_core_receipt_digest: str | None = None,
 ) -> dict[str, Any]:
+    if private_core_receipt is None or private_core_receipt_digest is None:
+        (
+            private_core_receipt,
+            private_core_receipt_digest,
+            _,
+        ) = load_private_core_receipt()
     e1_supported = (
         benchmark["rounds"] >= 3 and benchmark["all_result_digests_equal"]
     )
@@ -345,6 +495,32 @@ def build_claims(
         "current_max_supported_level": "E1" if e1_supported else None,
         "live_e2e_pass": False,
         "evidence_boundary": DISCLAIMER,
+        "evidence_tracks": [
+            {
+                "track_id": "public-offline-replay",
+                "evidence_mode": "public synthetic offline replay",
+                "source_visibility": "public",
+                "publicly_reproducible": True,
+                "scope": "Eight-item synthetic fixture and generated artifacts.",
+                "must_not_be_interpreted_as": "private canonical Stock-Agent run",
+            },
+            {
+                "track_id": "private-core-receipt",
+                "evidence_mode": private_core_receipt["evidence_mode"],
+                "source_visibility": "private",
+                "publicly_reproducible": False,
+                "source_commit": private_core_receipt["source_commit"],
+                "receipt_payload_sha256": private_core_receipt_digest,
+                "boundaries": private_core_receipt["boundaries"],
+                "scope": (
+                    "Integrity-checked maintainer receipt for offline "
+                    "private-core checks."
+                ),
+                "must_not_be_interpreted_as": (
+                    "publicly reproducible replay or live run"
+                ),
+            },
+        ],
         "claims": [
             {
                 "claim_id": "E1-OFFLINE-REPLAY",
@@ -365,6 +541,39 @@ def build_claims(
                     "Supports only the public offline replay package.",
                     "Does not validate the private or canonical Stock-Agent runtime.",
                 ],
+            },
+            {
+                "claim_id": "E1-PRIVATE-CORE-FROZEN-RECEIPT",
+                "level": "E1",
+                "status": "supported_receipt_only",
+                "evidence_track": "private-core-receipt",
+                "claim_type": "private_source_receipt_only",
+                "publicly_reproducible": False,
+                "source_commit": private_core_receipt["source_commit"],
+                "verified_on": private_core_receipt["verified_on"],
+                "verification_environment": private_core_receipt[
+                    "verification_environment"
+                ],
+                "commands": private_core_receipt["commands"],
+                "statement": (
+                    "An integrity-checked maintainer receipt bound to the frozen "
+                    "private commit records bounded offline fixture checks."
+                ),
+                "verification_receipts": private_core_receipt[
+                    "verification_receipts"
+                ],
+                "boundaries": private_core_receipt["boundaries"],
+                "evidence": [
+                    {
+                        "type": "integrity_checked_private_source_receipt",
+                        "path": (
+                            "stock_agent_evidence/receipts/"
+                            f"{PRIVATE_CORE_RECEIPT}.json"
+                        ),
+                        "payload_sha256": private_core_receipt_digest,
+                    }
+                ],
+                "limitations": private_core_receipt["limitations"],
             },
             {
                 "claim_id": "E2-LIVE-PROVIDER-CANARY",
@@ -412,8 +621,14 @@ def build_receipt(
     return {
         "schema_version": "1.0",
         "run_id": f"offline-{result['result_sha256'][:16]}",
+        "evidence_track": "public-offline-replay",
         "mode": MODE,
         "disclaimer": DISCLAIMER,
+        "scope_separation": {
+            "this_receipt_covers": "public synthetic offline replay only",
+            "private_core_receipt_is_part_of_this_run": False,
+            "private_core_receipt_location": "output/claims.json",
+        },
         "fixture": {
             "id": result["fixture_id"],
             "source": source_label,
@@ -458,6 +673,11 @@ def build_bundle(
     injection: str | None = None,
 ) -> dict[str, Any]:
     fixture, fixture_digest, source_label = load_fixture(fixture_spec)
+    (
+        private_core_receipt,
+        private_core_receipt_digest,
+        _,
+    ) = load_private_core_receipt()
     result = replay_fixture(fixture, fixture_digest, injection)
     report = render_report(result)
     benchmark = run_benchmark(
@@ -466,7 +686,12 @@ def build_bundle(
         rounds=rounds,
         injection=injection,
     )
-    claims = build_claims(result, benchmark)
+    claims = build_claims(
+        result,
+        benchmark,
+        private_core_receipt,
+        private_core_receipt_digest,
+    )
     receipt = build_receipt(result, source_label, report, claims, benchmark)
 
     output_dir.mkdir(parents=True, exist_ok=True)

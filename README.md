@@ -33,12 +33,47 @@ The required command writes:
 - `output/report.md` — eight synthetic research records with priority,
   source-as-of times, evidence gaps, risks, and fail-closed decisions.
 - `output/claims.json` — E1–E4 claim registry. Only E1 is currently supported;
-  E2–E4 remain unverified.
+  E2–E4 remain unverified. It also carries a separate, integrity-checked
+  private-core E1 receipt.
 
 The replay uses the fixture's logical timestamp instead of wall-clock time for
 decisions, so the result digest, report, claim registry, and receipt are stable
 for the same fixture and configuration. `benchmark.json` contains local
 wall-clock measurements and therefore varies by machine.
+
+## Two separate E1 evidence tracks
+
+The claim registry deliberately keeps two tracks separate:
+
+| Track | Publicly reproducible | What it supports |
+|---|---:|---|
+| `public-offline-replay` | Yes | This repository's eight-item synthetic replay, tests, and generated artifacts |
+| `private-core-receipt` | No | A maintainer receipt bound to frozen private commit `1233f6fea0f26b9ec0f21e8301b537921e051beb` |
+
+The private-core entry is explicitly `private-source receipt-only`. Its source
+code and harness are not public, so the public can validate the receipt's
+SHA-256 integrity but cannot reproduce those private checks from this
+repository. It is marked:
+
+- `offline_fixture_only=true`
+- `real_codex_spawn=false`
+- `live_e2e_pass=false`
+- `goal_complete_pass=false`
+
+The receipt records only these bounded checks: stdlib isolation `64/64`;
+multi-root stress `3 rounds × 3 roots` with seed `20260720` and schedule
+SHA-256 `39d5ef60310b5213db4b4fce582dd32f2e375e8b5896c00778319989a00acdc7`;
+a slot lifecycle race with `3` workers, `6/6` succeeded slots, `0` pending,
+all terminal, and clean locks; and contract lint over `50` regression cases
+and `16` wave keys. The receipt also records the three exact verification
+commands, the `2026-07-28` verification date, and the observed Python/platform
+environment.
+These numbers must not be combined with the public replay as if both were one
+run.
+
+The integrity-checked receipt source lives under
+`stock_agent_evidence/receipts/`; it is an input to `claims.json`, not a fifth
+generated output.
 
 ## Failure behavior
 
@@ -60,13 +95,15 @@ python -m stock_agent_evidence replay \
 
 ## What E1 means here
 
-E1 means that a fixed public commit can be checked by tests/CI and that its
-offline artifacts can be reproduced. It does **not** promote the private
-system's runtime, providers, deployment, or business outcomes.
+For the public track, E1 means that a fixed public commit can be checked by
+tests/CI and that its offline artifacts can be reproduced. For the private
+track, E1 is receipt-only and is not publicly reproducible. Neither track
+promotes the private system's live runtime, providers, deployment, or business
+outcomes.
 
 | Level | Current status | Required next evidence |
 |---|---|---|
-| E1 | Supported by fixture replay and tests | Fixed public commit and CI receipt |
+| E1 | Public replay supported; private core receipt-only | Fixed public CI plus separately scoped private receipt |
 | E2 | Not verified | Real provider canary with scope and timestamp |
 | E3 | Not verified | Independent second-operator replay |
 | E4 | Not verified | Repeated real-user use and measured outcomes |
