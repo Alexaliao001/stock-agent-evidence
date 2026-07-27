@@ -7,6 +7,7 @@
     "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
     "python": "3.14.5"
   },
+  "evidence_track": "public-offline-replay",
   "fixture_payload_sha256": "08663e922a22b15af34f1c9a9bf83f102d18aea082e271fb401b5c8c83a27fe9",
   "limitations": [
     "Local wall-clock measurements vary by machine and load.",
@@ -17,19 +18,19 @@
   "result_sha256": "38e57c1d19722e64f8571efef3220b0fd5b704bd7da5714c2b82a0f9553fe1ab",
   "results": [
     {
-      "elapsed_ms": 0.179,
+      "elapsed_ms": 0.622,
       "result_sha256": "38e57c1d19722e64f8571efef3220b0fd5b704bd7da5714c2b82a0f9553fe1ab",
       "round": 1,
       "synthetic_items": 8
     },
     {
-      "elapsed_ms": 0.248,
+      "elapsed_ms": 0.568,
       "result_sha256": "38e57c1d19722e64f8571efef3220b0fd5b704bd7da5714c2b82a0f9553fe1ab",
       "round": 2,
       "synthetic_items": 8
     },
     {
-      "elapsed_ms": 0.157,
+      "elapsed_ms": 0.135,
       "result_sha256": "38e57c1d19722e64f8571efef3220b0fd5b704bd7da5714c2b82a0f9553fe1ab",
       "round": 3,
       "synthetic_items": 8
@@ -38,8 +39,8 @@
   "rounds": 3,
   "schema_version": "1.0",
   "summary_ms": {
-    "max": 0.248,
-    "median": 0.179,
-    "min": 0.157
+    "max": 0.622,
+    "median": 0.568,
+    "min": 0.135
   }
 }

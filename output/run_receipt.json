@@ -5,10 +5,10 @@
       "sha256": null
     },
     "claims.json": {
-      "sha256": "b6c7b4b525ca2fac7def31654116f4b291aa5ee95a491dc6406d8fb1fce29c15"
+      "sha256": "ea6596359fafb567fe69d9f10f627412556de4bb844b5000597f7ff215216b23"
     },
     "report.md": {
-      "sha256": "bde861d3a2db6d964ea1c46af64573a0d92eadbd3381512afae48bc4e370cc00"
+      "sha256": "508ad0aad267d425b7cf357f95c9ea694e4222c39db4d63f46c0f0318e3482b8"
     }
   },
   "checks": {
@@ -23,6 +23,7 @@
     "provider_calls": 0
   },
   "disclaimer": "Synthetic offline fixture only; not a live or canonical Stock-Agent run, not investment advice, and not evidence of deployment or user adoption.",
+  "evidence_track": "public-offline-replay",
   "fixture": {
     "id": "research-pack-v1",
     "integrity_pass": true,
@@ -34,6 +35,11 @@
   "result_sha256": "38e57c1d19722e64f8571efef3220b0fd5b704bd7da5714c2b82a0f9553fe1ab",
   "run_id": "offline-38e57c1d19722e64",
   "schema_version": "1.0",
+  "scope_separation": {
+    "private_core_receipt_is_part_of_this_run": false,
+    "private_core_receipt_location": "output/claims.json",
+    "this_receipt_covers": "public synthetic offline replay only"
+  },
   "summary": {
     "fail_closed": 4,
     "live_e2e_pass": false,

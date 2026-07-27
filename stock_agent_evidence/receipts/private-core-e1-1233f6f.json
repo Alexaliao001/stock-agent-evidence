@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "receipt_id": "private-core-e1-1233f6f",
+  "evidence_track": "private-core-receipt",
+  "evidence_mode": "private-source receipt-only",
+  "source_visibility": "private",
+  "source_commit": "1233f6fea0f26b9ec0f21e8301b537921e051beb",
+  "verified_on": "2026-07-28",
+  "verification_environment": {
+    "python": "3.14.5",
+    "platform": "Darwin arm64"
+  },
+  "commands": [
+    "python3 tests/run_stdlib_test_suite.py --all",
+    "python3 scripts/stress_stock_agent_concurrency.py --rounds 3 --roots 3 --max-wall-seconds 180",
+    "python3 scripts/contract_lint.py --json"
+  ],
+  "publicly_reproducible": false,
+  "boundaries": {
+    "private_source_receipt_only": true,
+    "offline_fixture_only": true,
+    "real_codex_spawn": false,
+    "live_e2e_pass": false,
+    "goal_complete_pass": false
+  },
+  "verification_receipts": {
+    "stdlib_isolation": {
+      "passed": 64,
+      "total": 64,
+      "status": "pass"
+    },
+    "multi_root_stress": {
+      "rounds": 3,
+      "roots_per_round": 3,
+      "total_root_runs": 9,
+      "seed": 20260720,
+      "schedule_sha256": "39d5ef60310b5213db4b4fce582dd32f2e375e8b5896c00778319989a00acdc7",
+      "status": "pass"
+    },
+    "slot_lifecycle_race": {
+      "workers": 3,
+      "nominal_slots": 6,
+      "succeeded": 6,
+      "pending": 0,
+      "all_terminal": true,
+      "locks_clean": true,
+      "status": "pass"
+    },
+    "contract_lint": {
+      "regression_cases": 50,
+      "wave_keys": 16,
+      "status": "pass"
+    }
+  },
+  "limitations": [
+    "The private source and underlying test harness are not included in this public repository.",
+    "The public can verify this receipt's integrity but cannot reproduce the private-core checks here.",
+    "The checks are offline-fixture-only and did not use a real Codex spawn.",
+    "This receipt does not establish a live end-to-end pass or completed delivery goal.",
+    "This receipt is not evidence of production deployment, customer acceptance, user adoption, or business outcomes."
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "payload_sha256": "b5b482de30076d11c9b3bf69de61b70c7054899f9255efb0ee107fd3edb9ae3f"
+  }
+}

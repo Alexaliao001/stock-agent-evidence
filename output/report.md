@@ -11,6 +11,10 @@
 A `PASS_RESEARCH_ONLY` record is suitable only for human review of this
 synthetic pack. It is never an executable trade decision.
 
+This report covers only the publicly reproducible offline fixture.
+The separate private-core E1 entry in `claims.json` is receipt-only and
+is not part of this replay.
+
 ## Summary
 
 - Synthetic items: 8
