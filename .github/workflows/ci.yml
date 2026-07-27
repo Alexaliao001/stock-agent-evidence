@@ -1,0 +1,42 @@
+name: evidence-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: python -m pip install .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Required offline replay
+        run: >-
+          python -m stock_agent_evidence replay
+          --fixture research-pack-v1
+          --rounds 3
+          --output ci-output
+      - name: Verify evidence artifact set
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          expected = {
+              "run_receipt.json",
+              "benchmark.json",
+              "report.md",
+              "claims.json",
+          }
+          actual = {path.name for path in Path("ci-output").iterdir()}
+          if actual != expected:
+              raise SystemExit(f"artifact mismatch: expected {expected}, got {actual}")
+          PY

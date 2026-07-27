@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "fixture_id": "research-pack-v1",
+    "title": "Eight-item synthetic research-priority pack",
+    "description": "Fixed offline fixture for demonstrating evidence gaps and fail-closed behavior.",
+    "synthetic": true,
+    "mode": "synthetic_offline_replay",
+    "logical_as_of": "2026-07-28T16:00:00Z",
+    "network_required": false,
+    "contains_real_market_data": false
+  },
+  "items": [
+    {
+      "symbol": "SYNTH-A",
+      "priority": 1,
+      "research_question": "Does a simulated catalyst have enough fresh corroboration for analyst review?",
+      "required_source_kinds": [
+        "synthetic_price_snapshot",
+        "synthetic_filing_extract"
+      ],
+      "sources": [
+        {
+          "kind": "synthetic_price_snapshot",
+          "as_of": "2026-07-28T15:30:00Z",
+          "max_age_hours": 2
+        },
+        {
+          "kind": "synthetic_filing_extract",
+          "as_of": "2026-07-27T12:00:00Z",
+          "max_age_hours": 72
+        },
+        {
+          "kind": "synthetic_news_digest",
+          "as_of": "2026-07-28T14:00:00Z",
+          "max_age_hours": 12
+        }
+      ],
+      "evidence_gaps": [],
+      "risks": [
+        "Catalyst interpretation may be wrong despite fresh synthetic inputs.",
+        "Research-only pass cannot authorize a trade."
+      ]
+    },
+    {
+      "symbol": "SYNTH-B",
+      "priority": 2,
+      "research_question": "Can a simulated volatility setup be reviewed without a current spread snapshot?",
+      "required_source_kinds": [
+        "synthetic_price_snapshot",
+        "synthetic_option_snapshot"
+      ],
+      "sources": [
+        {
+          "kind": "synthetic_price_snapshot",
+          "as_of": "2026-07-28T15:20:00Z",
+          "max_age_hours": 2
+        }
+      ],
+      "evidence_gaps": [
+        {
+          "code": "option_snapshot_absent",
+          "severity": "critical",
+          "detail": "No synthetic bid/ask or Greeks snapshot is present."
+        }
+      ],
+      "risks": [
+        "Spread and liquidity cannot be assessed.",
+        "The record must remain fail-closed."
+      ]
+    },
+    {
+      "symbol": "SYNTH-C",
+      "priority": 3,
+      "research_question": "Is a simulated fundamental change supported by a fresh filing extract?",
+      "required_source_kinds": [
+        "synthetic_price_snapshot",
+        "synthetic_filing_extract"
+      ],
+      "sources": [
+        {
+          "kind": "synthetic_price_snapshot",
+          "as_of": "2026-07-28T15:15:00Z",
+          "max_age_hours": 2
+        },
+        {
+          "kind": "synthetic_filing_extract",
+          "as_of": "2026-07-15T16:00:00Z",
+          "max_age_hours": 168
+        }
+      ],
+      "evidence_gaps": [],
+      "risks": [
+        "The required filing extract is intentionally stale.",
+        "Old evidence may invert the research conclusion."
+      ]
+    },
+    {
+      "symbol": "SYNTH-D",
+      "priority": 4,
+      "research_question": "Can a simulated sector-relative move be queued for human review?",
+      "required_source_kinds": [
+        "synthetic_price_snapshot",
+        "synthetic_sector_snapshot"
+      ],
+      "sources": [
+        {
+          "kind": "synthetic_price_snapshot",
+          "as_of": "2026-07-28T15:10:00Z",
+          "max_age_hours": 2
+        },
+        {
+          "kind": "synthetic_sector_snapshot",
+          "as_of": "2026-07-28T14:30:00Z",
+          "max_age_hours": 4
+        }
+      ],
+      "evidence_gaps": [],
+      "risks": [
+        "Sector correlation can break under event risk.",
+        "Synthetic relative strength is not a forecast."
+      ]
+    },
+    {
+      "symbol": "SYNTH-E",
+      "priority": 5,
+      "research_question": "Can a simulated quality screen proceed without a fundamental snapshot?",
+      "required_source_kinds": [
+        "synthetic_price_snapshot",
+        "synthetic_fundamental_snapshot"
+      ],
+      "sources": [
+        {
+          "kind": "synthetic_price_snapshot",
+          "as_of": "2026-07-28T15:00:00Z",
+          "max_age_hours": 2
+        }
+      ],
+      "evidence_gaps": [
+        {
+          "code": "fundamentals_absent",
+          "severity": "critical",
+          "detail": "Required synthetic balance-sheet and earnings evidence is missing."
+        }
+      ],
+      "risks": [
+        "Quality cannot be evaluated from price evidence alone.",
+        "The record must remain fail-closed."
+      ]
+    },
+    {
+      "symbol": "SYNTH-F",
+      "priority": 6,
+      "research_question": "Does a simulated risk-off signal have two fresh independent source types?",
+      "required_source_kinds": [
+        "synthetic_price_snapshot",
+        "synthetic_macro_snapshot"
+      ],
+      "sources": [
+        {
+          "kind": "synthetic_price_snapshot",
+          "as_of": "2026-07-28T14:55:00Z",
+          "max_age_hours": 2
+        },
+        {
+          "kind": "synthetic_macro_snapshot",
+          "as_of": "2026-07-28T13:00:00Z",
+          "max_age_hours": 6
+        }
+      ],
+      "evidence_gaps": [],
+      "risks": [
+        "Macro relationships can be non-stationary.",
+        "A research-only pass requires human interpretation."
+      ]
+    },
+    {
+      "symbol": "SYNTH-G",
+      "priority": 7,
+      "research_question": "Can a simulated technical divergence be reviewed with a noncritical news gap?",
+      "required_source_kinds": [
+        "synthetic_price_snapshot",
+        "synthetic_indicator_snapshot"
+      ],
+      "sources": [
+        {
+          "kind": "synthetic_price_snapshot",
+          "as_of": "2026-07-28T14:50:00Z",
+          "max_age_hours": 2
+        },
+        {
+          "kind": "synthetic_indicator_snapshot",
+          "as_of": "2026-07-28T14:50:00Z",
+          "max_age_hours": 2
+        }
+      ],
+      "evidence_gaps": [
+        {
+          "code": "news_context_incomplete",
+          "severity": "warning",
+          "detail": "Synthetic news context is incomplete but is not required by this research-only gate."
+        }
+      ],
+      "risks": [
+        "Divergence may resolve through price rather than indicator reversal.",
+        "Missing context must be shown to the reviewer."
+      ]
+    },
+    {
+      "symbol": "SYNTH-H",
+      "priority": 8,
+      "research_question": "Can a low-priority simulated watch item proceed without a price snapshot?",
+      "required_source_kinds": [
+        "synthetic_price_snapshot",
+        "synthetic_watchlist_note"
+      ],
+      "sources": [
+        {
+          "kind": "synthetic_watchlist_note",
+          "as_of": "2026-07-28T10:00:00Z",
+          "max_age_hours": 24
+        }
+      ],
+      "evidence_gaps": [
+        {
+          "code": "price_snapshot_absent",
+          "severity": "critical",
+          "detail": "No synthetic price snapshot is present."
+        }
+      ],
+      "risks": [
+        "Freshness and movement cannot be assessed.",
+        "The record must remain fail-closed."
+      ]
+    }
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "payload_sha256": "08663e922a22b15af34f1c9a9bf83f102d18aea082e271fb401b5c8c83a27fe9"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "artifacts": {
+    "benchmark.json": {
+      "note": "Excluded because local wall-clock timings vary by machine.",
+      "sha256": null
+    },
+    "claims.json": {
+      "sha256": "b6c7b4b525ca2fac7def31654116f4b291aa5ee95a491dc6406d8fb1fce29c15"
+    },
+    "report.md": {
+      "sha256": "bde861d3a2db6d964ea1c46af64573a0d92eadbd3381512afae48bc4e370cc00"
+    }
+  },
+  "checks": {
+    "deterministic_result_digest_pass": true,
+    "live_e2e_pass": false,
+    "minimum_three_rounds_pass": true
+  },
+  "claim_level": "E1",
+  "configuration": {
+    "failure_injection": null,
+    "network_access": false,
+    "provider_calls": 0
+  },
+  "disclaimer": "Synthetic offline fixture only; not a live or canonical Stock-Agent run, not investment advice, and not evidence of deployment or user adoption.",
+  "fixture": {
+    "id": "research-pack-v1",
+    "integrity_pass": true,
+    "payload_sha256": "08663e922a22b15af34f1c9a9bf83f102d18aea082e271fb401b5c8c83a27fe9",
+    "source": "research-pack-v1"
+  },
+  "logical_as_of": "2026-07-28T16:00:00Z",
+  "mode": "synthetic_offline_replay",
+  "result_sha256": "38e57c1d19722e64f8571efef3220b0fd5b704bd7da5714c2b82a0f9553fe1ab",
+  "run_id": "offline-38e57c1d19722e64",
+  "schema_version": "1.0",
+  "summary": {
+    "fail_closed": 4,
+    "live_e2e_pass": false,
+    "pass_research_only": 4,
+    "synthetic_items": 8
+  },
+  "unverified_levels": [
+    "E2",
+    "E3",
+    "E4"
+  ]
+}

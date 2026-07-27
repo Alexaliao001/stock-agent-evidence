@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stock-agent-evidence"
+version = "0.1.0"
+description = "Synthetic, offline, deterministic evidence replay for an Agent system case study"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+  {name = "Rongjian Liao"},
+]
+dependencies = []
+
+[project.scripts]
+stock-agent-evidence = "stock_agent_evidence.__main__:main"
+
+[tool.setuptools]
+packages = ["stock_agent_evidence"]
+
+[tool.setuptools.package-data]
+stock_agent_evidence = ["fixtures/*.json"]
+

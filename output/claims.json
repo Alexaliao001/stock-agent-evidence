@@ -1,0 +1,56 @@
+{
+  "claims": [
+    {
+      "claim_id": "E1-OFFLINE-REPLAY",
+      "evidence": [
+        "output/run_receipt.json",
+        "output/benchmark.json",
+        "output/report.md",
+        "tests/test_replay.py"
+      ],
+      "level": "E1",
+      "limitations": [
+        "Supports only the public offline replay package.",
+        "Does not validate the private or canonical Stock-Agent runtime."
+      ],
+      "statement": "An integrity-checked eight-item synthetic fixture produces the same semantic result digest across at least three local offline replay rounds.",
+      "status": "supported"
+    },
+    {
+      "claim_id": "E2-LIVE-PROVIDER-CANARY",
+      "evidence": [],
+      "level": "E2",
+      "required_next": "Timestamped real-provider canary with bounded scope.",
+      "statement": "No live provider canary is included.",
+      "status": "not_verified"
+    },
+    {
+      "claim_id": "E3-INDEPENDENT-OPERATOR",
+      "evidence": [],
+      "level": "E3",
+      "required_next": "Independent install, replay, and signed run receipt.",
+      "statement": "No independent reviewer or second-operator run is claimed.",
+      "status": "not_verified"
+    },
+    {
+      "claim_id": "E4-REAL-USER-OUTCOME",
+      "evidence": [],
+      "level": "E4",
+      "required_next": "Repeated real-user pilot with measured outcomes.",
+      "statement": "No real-user reuse, adoption, or outcome is claimed.",
+      "status": "not_verified"
+    }
+  ],
+  "current_max_supported_level": "E1",
+  "evidence_boundary": "Synthetic offline fixture only; not a live or canonical Stock-Agent run, not investment advice, and not evidence of deployment or user adoption.",
+  "live_e2e_pass": false,
+  "prohibited_inferences": [
+    "production deployment",
+    "customer acceptance",
+    "user adoption",
+    "investment return",
+    "speedup versus an uncontrolled historical workload"
+  ],
+  "registry_name": "Stock-Agent public evidence claim registry",
+  "schema_version": "1.0"
+}
